@@ -1,0 +1,27 @@
+services:
+  postgres:
+    image: postgres:18.3-bookworm
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${DB_SUPERUSER}
+      POSTGRES_PASSWORD: ${DB_SUPERPASSWORD}
+      POSTGRES_DB: ${DB_NAME}
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+      PGDATA: /var/cluster
+    healthcheck:
+      test: ["CMD", "pg_isready -U ${DB_SUPERUSER}"]
+      interval: 5m
+      timeout: 5s
+      retries: 2
+      start_period: 30s
+      start_interval: 15s
+    ports:
+      - ${DB_PORT_FORWARD}:${DB_PORT_INTERNAL}
+    volumes:
+      - ./docker/postgres/init:/docker-entrypoint-initdb.d
+      - pgdata:/var/cluster
+
+volumes:
+  pgdata:
+
